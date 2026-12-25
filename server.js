@@ -17,7 +17,8 @@ const VISITORS = [
   { id: 'loul', name: 'لول', photo: '/images/loul.jpg' },
   { id: 'mouneef', name: 'منيف', photo: '/images/mouneef.jpg' },
   { id: 'fofo', name: 'فوفو', photo: '/images/fofo.jpg' },
-  { id: 'malhoum', name: 'ملهوم', photo: '/images/malhoum.jpg' }
+  { id: 'malhoum', name: 'ملهوم', photo: '/images/malhoum.jpg' },
+  { id: 'jad', name: 'جاد', photo: '/images/jad.jpg' }
 ];
 
 const MOODS = [
@@ -45,7 +46,8 @@ function createInitialState() {
       loul: { visits: 0, chocoTries: 0, lastStatus: 'لسا ما زار' },
       mouneef: { visits: 0, chocoTries: 0, lastStatus: 'لسا ما زار' },
       fofo: { visits: 0, chocoTries: 0, lastStatus: 'لسا ما زار' },
-      malhoum: { visits: 0, chocoTries: 0, lastStatus: 'لسا ما زار' }
+      malhoum: { visits: 0, chocoTries: 0, lastStatus: 'لسا ما زار' },
+      jad: { visits: 0, chocoTries: 0, lastStatus: 'لسا ما زار' }
     },
     logs: []
   };
@@ -57,7 +59,8 @@ function loadState() {
   try {
     if (fs.existsSync(STATE_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-      state = { ...createInitialState(), ...parsed };
+      const fresh = createInitialState();
+      state = { ...fresh, ...parsed, visitorHistory: { ...fresh.visitorHistory, ...(parsed.visitorHistory || {}) } };
     }
   } catch (err) {
     console.error('Failed to load state:', err.message);
