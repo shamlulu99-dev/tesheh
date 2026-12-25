@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الزوار — عيادة تشة المريض</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', system-ui, sans-serif; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+    .timer-ring { transition: stroke-dashoffset 0.5s linear, stroke 0.3s ease; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative shrink-0">
+          <img src="/images/tasheh.jpg" alt="تشة" class="w-11 h-11 rounded-xl object-cover border-2 border-amber-400/70" />
+          <span class="absolute -bottom-1 -left-1 text-sm">🤒</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-black text-white leading-tight">بوابة زيارة تشة المريض</h1>
+          <p class="text-xs text-slate-400">كل جهاز إلو شخصية وحدة ثابتة — ممنوع الشوكولا</p>
+        </div>
+      </div>
+      <div id="my-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 border border-amber-500/40 text-xs font-bold text-amber-300"></div>
+    </div>
+    <div class="bg-rose-950/90 border-t border-rose-800/70 px-4 py-2 text-center text-xs sm:text-sm font-bold text-rose-200">
+      <span>🚫🍫 </span><span id="choco-banner-text">تحذير رسمي من تشة: يا ويلو يلي بجيب شوكولا!</span>
+    </div>
+  </header>
+
+  <div id="toast-box" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Mood & Status -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
+        <div class="relative shrink-0">
+          <img src="/images/tasheh.jpg" alt="تشة" class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-400/60" />
+          <span id="mood-emoji" class="absolute -bottom-1.5 -left-1.5 w-7 h-7 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-base">🤒</span>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-amber-400">رسالة تشة الحالية</div>
+          <p id="mood-quote" class="text-sm sm:text-base font-bold text-white mt-0.5">جاري التحميل...</p>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-center">
+        <div class="text-xs text-slate-400 font-semibold">حالة الغرفة هلق</div>
+        <div id="room-status" class="mt-1 inline-flex items-center gap-2 text-base font-black text-emerald-400">جاري الفحص...</div>
+      </div>
+    </div>
+
+    <!-- Step A: Permanent Identity Claim (only shown until locked to this phone) -->
+    <section id="claim-section" class="hidden bg-slate-900 border-2 border-amber-500/40 rounded-3xl p-6 space-y-5">
+      <div>
+        <h2 class="text-xl font-black text-white">🔒 اختار شخصيتك لتثبيتها على موبايلك</h2>
+        <p class="text-sm text-slate-400 mt-1">انتبه! أول ما تثبّت شخصيتك ما عاد فيك تغيّرها، وأي شخصية أخدها غيرك على جهازو بتكون مقفولة.</p>
+      </div>
+      <div id="claim-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        <p id="claim-hint" class="text-sm text-slate-400 font-semibold">اضغط على صورتك من فوق.</p>
+        <button id="btn-confirm-claim" type="button" disabled
+          class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-sm transition-all">
+          🔒 تثبيت شخصيتي نهائياً على هاد الجهاز
+        </button>
+      </div>
+    </section>
+
+    <!-- Step B: Active Visit Card (if someone is inside) -->
+    <section id="active-section" class="hidden bg-slate-900 border-2 border-amber-500/60 rounded-3xl p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <img id="active-photo" src="/images/loul.jpg" alt="" class="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400" />
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 mb-1">جوا الغرفة عند تشة</span>
+            <h2 id="active-name" class="text-2xl font-black text-white"></h2>
+            <p id="active-gift" class="text-sm text-slate-400"></p>
+          </div>
+        </div>
+        <div class="relative flex items-center justify-center">
+          <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" stroke-width="10"></circle>
+            <circle id="timer-circle" class="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timer-display" class="text-2xl font-black tabular-nums text-white" dir="ltr">60:00</span>
+            <span class="text-[11px] font-bold text-slate-400">الوقت الباقي</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 text-center">
+        <p id="banter-text" class="text-base font-extrabold text-amber-300"></p>
+      </div>
+      <div id="my-leave-wrap" class="hidden text-center">
+        <button id="btn-leave" type="button" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm">
+          👋 طالع لحالي قبل ما أنطرد
+        </button>
+      </div>
+    </section>
+
+    <!-- Step C: Check-in Gift Screen (when claimed & room is free) -->
+    <section id="checkin-section" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
+      <div>
+        <h2 class="text-xl font-black text-white">شو جايب معك لتشة؟ (تفتيش إجباري)</h2>
+        <p class="text-sm text-slate-400">دير بالك، جهاز كشف الشوكولا شغّال عالباب!</p>
+      </div>
+      <div id="gift-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="choco-alert" class="hidden rounded-2xl bg-rose-950 border-2 border-rose-500 p-5 text-center space-y-3">
+        <div class="flex items-center justify-center gap-3">
+          <img src="/images/tasheh.jpg" alt="تشة" class="w-16 h-16 rounded-full object-cover border-2 border-rose-500" />
+          <span class="text-4xl">🚨🍫🚫</span>
+        </div>
+        <p id="choco-alert-msg" class="text-base font-bold text-white"></p>
+        <button id="btn-drop-choco" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">
+          🗑️ خلص آسف، رميت الشوكولا!
+        </button>
+      </div>
+      <button id="btn-enter" type="button" disabled
+        class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-base transition-all">
+        🚪 فوت لعند تشة وبلّش الساعة
+      </button>
+    </section>
+  </main>
+
+  <!-- Eviction Modal -->
+  <div id="eviction-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-md w-full p-6 text-center space-y-4">
+      <div class="flex items-center justify-center gap-3">
+        <img src="/images/tasheh.jpg" alt="تشة" class="w-16 h-16 rounded-full object-cover border-2 border-rose-500" />
+        <span class="text-3xl">👉🚪</span>
+        <img id="eviction-photo" src="/images/loul.jpg" alt="" class="w-16 h-16 rounded-full object-cover border-2 border-amber-400" />
+      </div>
+      <h2 id="eviction-title" class="text-2xl font-black text-rose-400"></h2>
+      <p id="eviction-msg" class="text-base font-bold text-white"></p>
+      <button id="btn-close-eviction" type="button" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black">
+        🏃‍♂️ حاضر حاضر، طالع لبرا!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const GIFTS = [
+      { id: 'chocolate', label: 'شوكولا فاخرة 🍫', sub: 'ممنوعة وبتجيب مصيبة!', banned: true },
+      { id: 'soup', label: 'شوربة سخنة وعصير 🍲', sub: 'أحسن شي لتشة المريض', banned: false },
+      { id: 'fruit', label: 'فواكه وفيتامين C 🍊', sub: 'مقبولة ومفيدة', banned: false },
+      { id: 'empty', label: 'إيدي فاضية بس دمي خفيف 😅', sub: 'المهم مو شوكولا!', banned: false }
+    ];
+
+    function getDeviceId() {
+      let id = localStorage.getItem('tasheh_device_id');
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+        localStorage.setItem('tasheh_device_id', id);
+      }
+      return id;
+    }
+
+    const deviceId = getDeviceId();
+    let serverData = null;
+    let pendingClaimId = null;
+    let selectedGiftId = null;
+    let seenEvictionId = Number(localStorage.getItem('tasheh_seen_eviction') || '0');
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const cls = type === 'danger' ? 'bg-rose-950 border-rose-500 text-rose-200' : 'bg-slate-800 border-slate-600 text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-bold ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function getBanter(name, sec) {
+      if (sec <= 0) return `🚨 يلا ${name} لازم ينقلع! اطلع لبرا خلصت ساعتك!`;
+      if (sec <= 300) return `⏳ يا ${name} باقيلك أقل من 5 دقايق! جهّز حالك للانقلاع لبرا!`;
+      if (sec <= 900) return `👀 قرّبت تخلص ساعتك يا ${name}، لا تفتح مواضيع جديدة!`;
+      if (sec <= 2700) return `🤒 خفف حكي شوي يا ${name}، تشة مريض مو فاتح مقهى!`;
+      return `👋 أهلاً يا ${name}! بلّشت ساعتك، اقعد مؤدب وأوعى تجيب سيرة الشوكولا.`;
+    }
+
+    async function fetchState() {
+      try {
+        const res = await fetch(`/api/state?deviceId=${encodeURIComponent(deviceId)}`);
+        serverData = await res.json();
+        render();
+      } catch (e) {}
+    }
+
+    function render() {
+      if (!serverData) return;
+      document.getElementById('choco-banner-text').textContent = serverData.chocoBanner;
+
+      const mood = serverData.moods.find((m) => m.id === serverData.moodId) || serverData.moods[0];
+      document.getElementById('mood-emoji').textContent = mood.emoji;
+      document.getElementById('mood-quote').textContent = `«${mood.quote}»`;
+
+      const myId = serverData.myCharacterId;
+      const myVisitor = serverData.visitors.find((v) => v.id === myId);
+      const badge = document.getElementById('my-badge');
+      if (myVisitor) {
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+        badge.innerHTML = `<img src="${myVisitor.photo}" class="w-6 h-6 rounded-full object-cover" /> <span>أنت: ${myVisitor.name} 🔒</span>`;
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const roomEl = document.getElementById('room-status');
+      if (serverData.activeVisit) {
+        const av = serverData.visitors.find((v) => v.id === serverData.activeVisit.visitorId);
+        roomEl.className = 'mt-1 inline-flex items-center gap-2 text-base font-black text-amber-400';
+        roomEl.innerHTML = `<img src="${av.photo}" class="w-7 h-7 rounded-full object-cover border border-amber-400" /> <span>${av.name} جوا هلق</span>`;
+      } else {
+        roomEl.className = 'mt-1 inline-flex items-center gap-2 text-base font-black text-emerald-400';
+        roomEl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> الغرفة فاضية — تفضل';
+      }
+
+      // Eviction popup check
+      if (serverData.lastEviction && serverData.lastEviction.id > seenEvictionId) {
+        seenEvictionId = serverData.lastEviction.id;
+        localStorage.setItem('tasheh_seen_eviction', String(seenEvictionId));
+        const ev = serverData.visitors.find((v) => v.id === serverData.lastEviction.visitorId);
+        if (ev) document.getElementById('eviction-photo').src = ev.photo;
+        document.getElementById('eviction-title').textContent = serverData.lastEviction.title;
+        document.getElementById('eviction-msg').textContent = serverData.lastEviction.msg;
+        document.getElementById('eviction-modal').classList.remove('hidden');
+      }
+
+      const claimSec = document.getElementById('claim-section');
+      const activeSec = document.getElementById('active-section');
+      const checkinSec = document.getElementById('checkin-section');
+
+      if (!myId) {
+        claimSec.classList.remove('hidden');
+        activeSec.classList.add('hidden');
+        checkinSec.classList.add('hidden');
+        renderClaimGrid();
+      } else if (serverData.activeVisit) {
+        claimSec.classList.add('hidden');
+        checkinSec.classList.add('hidden');
+        activeSec.classList.remove('hidden');
+        const av = serverData.visitors.find((v) => v.id === serverData.activeVisit.visitorId);
+        document.getElementById('active-photo').src = av.photo;
+        document.getElementById('active-name').textContent = av.name;
+        document.getElementById('active-gift').textContent = `جايب معو: ${serverData.activeVisit.giftLabel}`;
+        document.getElementById('timer-display').textContent = formatTime(serverData.activeVisit.remainingSec);
+        const ratio = Math.max(0, Math.min(1, serverData.activeVisit.remainingSec / serverData.activeVisit.totalSec));
+        document.getElementById('timer-circle').style.strokeDashoffset = String(326.73 * (1 - ratio));
+        document.getElementById('banter-text').textContent = getBanter(av.name, serverData.activeVisit.remainingSec);
+        document.getElementById('my-leave-wrap').classList.toggle('hidden', serverData.activeVisit.visitorId !== myId);
+      } else {
+        claimSec.classList.add('hidden');
+        activeSec.classList.add('hidden');
+        checkinSec.classList.remove('hidden');
+        renderGifts();
+      }
+    }
+
+    function renderClaimGrid() {
+      const grid = document.getElementById('claim-grid');
+      grid.innerHTML = serverData.visitors.map((v) => {
+        const taken = Boolean(serverData.claimedMap[v.id]);
+        const selected = pendingClaimId === v.id && !taken;
+        return `<button type="button" data-vid="${v.id}" ${taken ? 'disabled' : ''}
+          class="p-4 rounded-2xl border-2 text-center flex flex-col items-center gap-2 transition-all ${
+            taken ? 'bg-slate-900/50 border-slate-800 opacity-50 cursor-not-allowed'
+            : selected ? 'bg-amber-500/20 border-amber-400 scale-[1.02]'
+            : 'bg-slate-800/60 border-slate-700 hover:border-slate-500'
+          }">
+          <div class="relative">
+            <img src="${v.photo}" alt="${v.name}" class="w-20 h-20 rounded-2xl object-cover border-2 ${taken ? 'grayscale border-slate-700' : 'border-amber-400/60'}" />
+            ${taken ? '<span class="absolute inset-0 bg-slate-950/60 rounded-2xl flex items-center justify-center text-2xl">🔒</span>' : ''}
+          </div>
+          <span class="text-lg font-black text-white">${v.name}</span>
+          <span class="text-[11px] font-bold ${taken ? 'text-rose-400' : 'text-emerald-400'}">${taken ? 'محجوز على جهاز تاني' : 'متاح للاختيار'}</span>
+        </button>`;
+      }).join('');
+      const btn = document.getElementById('btn-confirm-claim');
+      btn.disabled = !pendingClaimId || Boolean(serverData.claimedMap[pendingClaimId]);
+    }
+
+    function renderGifts() {
+      const grid = document.getElementById('gift-grid');
+      grid.innerHTML = GIFTS.map((g) => {
+        const sel = selectedGiftId === g.id;
+        return `<button type="button" data-gid="${g.id}" class="p-3.5 rounded-2xl border-2 text-right transition-all ${
+          g.banned ? (sel ? 'bg-rose-950 border-rose-500' : 'bg-slate-800/60 border-rose-900/60')
+          : (sel ? 'bg-emerald-950/80 border-emerald-400' : 'bg-slate-800/60 border-slate-700')
+        }">
+          <div class="font-extrabold text-sm text-white">${g.label}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${g.sub}</div>
+        </button>`;
+      }).join('');
+      document.getElementById('btn-enter').disabled = !selectedGiftId || selectedGiftId === 'chocolate';
+    }
+
+    document.getElementById('claim-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-vid]');
+      if (!btn || btn.disabled) return;
+      pendingClaimId = btn.dataset.vid;
+      const v = serverData.visitors.find((x) => x.id === pendingClaimId);
+      document.getElementById('claim-hint').textContent = `متأكد إنك «${v.name}»؟ بعد التثبيت ما فيك تغيّر!`;
+      renderClaimGrid();
+    });
+
+    document.getElementById('btn-confirm-claim').addEventListener('click', async () => {
+      if (!pendingClaimId) return;
+      const res = await fetch('/api/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: pendingClaimId, deviceId })
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error || 'تعذّر التثبيت', 'danger');
+      showToast('تم تثبيت شخصيتك على موبايلك بنجاح! 🔒');
+      fetchState();
+    });
+
+    document.getElementById('gift-grid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-gid]');
+      if (!btn) return;
+      selectedGiftId = btn.dataset.gid;
+      if (selectedGiftId === 'chocolate') {
+        const res = await fetch('/api/enter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ visitorId: serverData.myCharacterId, deviceId, giftId: 'chocolate', giftLabel: 'شوكولا' })
+        });
+        const data = await res.json();
+        document.getElementById('choco-alert-msg').textContent = data.error || 'يا ويلو يلي بجيب شوكولا!';
+        document.getElementById('choco-alert').classList.remove('hidden');
+        document.getElementById('choco-alert').classList.add('animate-shake');
+      } else {
+        document.getElementById('choco-alert').classList.add('hidden');
+      }
+      renderGifts();
+    });
+
+    document.getElementById('btn-drop-choco').addEventListener('click', () => {
+      selectedGiftId = 'empty';
+      document.getElementById('choco-alert').classList.add('hidden');
+      renderGifts();
+    });
+
+    document.getElementById('btn-enter').addEventListener('click', async () => {
+      const gift = GIFTS.find((g) => g.id === selectedGiftId);
+      if (!gift || gift.banned) return;
+      const res = await fetch('/api/enter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: serverData.myCharacterId, deviceId, giftId: gift.id, giftLabel: gift.label })
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error || 'تعذّر الدخول', 'danger');
+      selectedGiftId = null;
+      fetchState();
+    });
+
+    document.getElementById('btn-leave').addEventListener('click', async () => {
+      await fetch('/api/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: serverData.myCharacterId, deviceId })
+      });
+      fetchState();
+    });
+
+    document.getElementById('btn-close-eviction').addEventListener('click', () => {
+      document.getElementById('eviction-modal').classList.add('hidden');
+    });
+
+    fetchState();
+    setInterval(fetchState, 2000);
+  </script>
+</body>
+</html>

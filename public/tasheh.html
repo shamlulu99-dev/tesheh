@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>غرفة تحكم تشة الخاصة</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Cairo', system-ui, sans-serif; }</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <!-- PIN Gate -->
+  <div id="pin-gate" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <img src="/images/tasheh.jpg" alt="تشة" class="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400 mx-auto" />
+      <h1 class="text-xl font-black text-white">غرفة تحكم تشة الخاصة 🔒</h1>
+      <p class="text-xs text-slate-400">ممنوع دخول الشلة لهون — أدخل الرمز السري لتشة</p>
+      <input id="pin-input" type="password" inputmode="numeric" placeholder="الرمز السري (الافتراضي 1234)"
+        class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-center text-white font-bold focus:outline-none focus:border-amber-400" />
+      <p id="pin-error" class="hidden text-xs font-bold text-rose-400"></p>
+      <button id="btn-pin-submit" type="button" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">
+        دخول تشة
+      </button>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-slate-900/95 border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="/images/tasheh.jpg" alt="تشة" class="w-11 h-11 rounded-xl object-cover border-2 border-amber-400" />
+        <div>
+          <h1 class="text-lg font-black text-white">لوحة تحكم تشة المريض (خاصة)</h1>
+          <p class="text-xs text-slate-400">إدارة الزوار، الطرد الفوري، وفك قفل الأجهزة</p>
+        </div>
+      </div>
+      <span id="timer-badge" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-lg font-black tabular-nums text-amber-400" dir="ltr">--:--</span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">الزائر الحالي</div><div id="st-curr" class="text-xl font-black text-amber-400 mt-1">ما في حدا</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">الزيارات</div><div id="st-vis" class="text-xl font-black text-emerald-400 mt-1">0</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">تهريب شوكولا 🍫</div><div id="st-cho" class="text-xl font-black text-rose-400 mt-1">0</div></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><div class="text-xs text-slate-400">الطرد الفوري</div><div id="st-kic" class="text-xl font-black text-orange-400 mt-1">0</div></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <h2 class="text-lg font-black text-white">أوامر الطرد والتحكم المباشر</h2>
+        <div id="active-box" class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 text-sm font-semibold text-slate-300">الغرفة فاضية هلق.</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button data-act="kick" id="btn-kick" disabled class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-sm">🤬 انقلع لبرا فوراً! (طرد)</button>
+          <button data-act="deduct" id="btn-deduct" disabled class="py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-sm">✂️ خصم 10 دقايق (حكي كتير)</button>
+          <button data-act="extend" id="btn-extend" disabled class="py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-sm">⏳ مدّد 5 دقايق</button>
+          <button data-act="choco_warn" class="py-3.5 rounded-2xl bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 font-black text-sm">📢 تعميم ممنوعية الشوكولا!</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+        <h2 class="text-lg font-black text-white">مزاج تشة هلق</h2>
+        <div id="mood-list" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black text-white">إدارة الأجهزة المثبّتة للشلة</h2>
+          <button data-act="reset_all" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">🔄 تصفير الكل</button>
+        </div>
+        <div id="visitors-list" class="space-y-2.5"></div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <h2 class="text-lg font-black text-white mb-4">سجل الأحداث المباشر</h2>
+        <div id="logs-list" class="space-y-2 max-h-72 overflow-y-auto text-sm"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let tashehPin = sessionStorage.getItem('tasheh_pin') || '';
+    let data = null;
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    async function verifyPin(pin) {
+      const res = await fetch('/api/tasheh/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-tasheh-pin': pin }
+      });
+      if (res.ok) {
+        tashehPin = pin;
+        sessionStorage.setItem('tasheh_pin', pin);
+        document.getElementById('pin-gate').classList.add('hidden');
+        fetchState();
+      } else {
+        const err = document.getElementById('pin-error');
+        err.textContent = 'الرمز غلط! حاول مرة تانية.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function sendAction(payload) {
+      await fetch('/api/tasheh/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-tasheh-pin': tashehPin },
+        body: JSON.stringify(payload)
+      });
+      fetchState();
+    }
+
+    async function fetchState() {
+      if (!tashehPin) return;
+      const res = await fetch('/api/state');
+      data = await res.json();
+      render();
+    }
+
+    function render() {
+      if (!data) return;
+      const active = data.activeVisit;
+      const av = active ? data.visitors.find((v) => v.id === active.visitorId) : null;
+      document.getElementById('st-curr').textContent = av ? av.name : 'ما في حدا';
+      document.getElementById('st-vis').textContent = data.stats.visits;
+      document.getElementById('st-cho').textContent = data.stats.chocoAttempts;
+      document.getElementById('st-kic').textContent = data.stats.kicks;
+      document.getElementById('timer-badge').textContent = active ? formatTime(active.remainingSec) : '--:--';
+
+      document.getElementById('btn-kick').disabled = !active;
+      document.getElementById('btn-deduct').disabled = !active;
+      document.getElementById('btn-extend').disabled = !active;
+
+      const box = document.getElementById('active-box');
+      if (av) {
+        box.innerHTML = `<div class="flex items-center gap-3"><img src="${av.photo}" class="w-12 h-12 rounded-xl object-cover border-2 border-amber-400" /><div><span class="text-amber-400 font-black">${av.name}</span> قاعد عندك — جايب: <span class="text-white font-bold">${active.giftLabel}</span></div></div>`;
+      } else {
+        box.textContent = 'الغرفة فاضية هلق — ارتاح يا تشة! 😴';
+      }
+
+      document.getElementById('mood-list').innerHTML = data.moods.map((m) => `
+        <button data-mood="${m.id}" class="w-full text-right p-3 rounded-2xl border flex items-center gap-3 ${m.id === data.moodId ? 'bg-amber-500/15 border-amber-500 text-white' : 'bg-slate-800/60 border-slate-700 text-slate-300'}">
+          <span class="text-xl">${m.emoji}</span><span class="text-sm font-bold">${m.label}</span>
+        </button>`).join('');
+
+      document.getElementById('visitors-list').innerHTML = data.visitors.map((v) => {
+        const claimed = Boolean(data.claimedMap[v.id]);
+        const h = data.visitorHistory[v.id];
+        return `<div class="p-3 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <img src="${v.photo}" class="w-11 h-11 rounded-xl object-cover" />
+            <div>
+              <div class="font-black text-white text-sm">${v.name} ${claimed ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">مثبّت على جهاز 🔒</span>' : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">لسا ما ثبت</span>'}</div>
+              <div class="text-xs text-slate-400">${h.lastStatus}</div>
+            </div>
+          </div>
+          ${claimed ? `<button data-release="${v.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold">🔓 فك القفل</button>` : ''}
+        </div>`;
+      }).join('');
+
+      document.getElementById('logs-list').innerHTML = data.logs.length
+        ? data.logs.map((l) => `<div class="p-2.5 rounded-xl bg-slate-800/50 border border-slate-700 flex justify-between gap-2"><span>${l.text}</span><span class="text-[11px] text-slate-400 shrink-0">${l.time}</span></div>`).join('')
+        : '<div class="text-slate-500 text-center py-6">لسا ما صار شي.</div>';
+    }
+
+    document.getElementById('btn-pin-submit').addEventListener('click', () => verifyPin(document.getElementById('pin-input').value.trim()));
+    document.getElementById('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPin(e.target.value.trim()); });
+    document.body.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]');
+      if (act && !act.disabled) return sendAction({ action: act.dataset.act });
+      const mood = e.target.closest('[data-mood]');
+      if (mood) return sendAction({ action: 'set_mood', moodId: mood.dataset.mood });
+      const rel = e.target.closest('[data-release]');
+      if (rel) return sendAction({ action: 'release_claim', visitorId: rel.dataset.release });
+    });
+
+    if (tashehPin) verifyPin(tashehPin);
+    setInterval(fetchState, 2000);
+  </script>
+</body>
+</html>
